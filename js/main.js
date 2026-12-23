@@ -82,6 +82,24 @@
       a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
       b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));
 
+      // Dynamic tidepool water level: responds to pumping draw & temperature expansion/contraction
+      if (state.basin && HA.WATER) {
+        const pumpDraw =
+          (a.angularVel > 0.15 ? a.angularVel * 0.9 : 0) +
+          (b.angularVel > 0.15 ? b.angularVel * 0.8 : 0);
+        const naturalInflow = 2.4; // gentle coastal tide recharge
+        state.basin.volume = Math.max(
+          15,
+          Math.min(state.basin.capacity, state.basin.volume + (naturalInflow - pumpDraw) * dt)
+        );
+
+        const levelOffsetFromVolume = (82 - state.basin.volume) * 1.15; // lower volume => higher Y (deeper)
+        const thermalOffset = -(state.temperature ? state.temperature.thermalFactor : 0) * 10; // expansion raises waterline
+        const targetY = (state.waterLevelY || 350) + levelOffsetFromVolume + thermalOffset;
+        state.basin.currentY += (targetY - state.basin.currentY) * Math.min(1, 2.2 * dt);
+        HA.WATER.baseY = state.basin.currentY;
+      }
+
       // Custom water parcel simulation
       updateWaterParcels(dt, state, a, b, flow, baseY);
     }
@@ -185,6 +203,9 @@
 
         const surfY = HA.WATER ? HA.WATER.getSurfaceY(p.x) : baseY;
         if (p.y >= surfY) {
+          if (state.basin) {
+            state.basin.volume = Math.min(state.basin.capacity, state.basin.volume + 0.55);
+          }
           if (HA.WATER) HA.WATER.splash(p.x, 1.8);
           if (HA.PHYSICS) HA.PHYSICS.spawnSplashParticles(p.x, surfY, 2, 0.35);
           parcels.splice(i, 1);

@@ -61,6 +61,14 @@
       thermalFactor: 0.0   // normalized -1 (cold) .. +1 (warm)
     },
 
+    // Finite tidepool/basin water resource
+    basin: {
+      volume: 82.0,        // 0..100 finite reserve
+      capacity: 100.0,
+      baseLevelY: 350,     // nominal waterline when volume is 82%
+      currentY: 350        // smoothly interpolated waterline Y
+    },
+
     // Two-node Archimedes pump system
     pumps: {
       nodeA: {

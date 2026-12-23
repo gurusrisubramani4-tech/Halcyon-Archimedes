@@ -556,6 +556,35 @@
     ctx.restore();
   }
 
+  function drawBasinReserveIndicator(ctx, w, h) {
+    const basin = HA.STATE.basin;
+    if (!basin) return;
+    const bw = 200;
+    const bh = 28;
+    const bx = (w - bw) * 0.5;
+    const by = h - 42;
+    const pct = Math.max(0, Math.min(1, basin.volume / basin.capacity));
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 22, 38, 0.78)';
+    ctx.strokeStyle = 'rgba(124, 224, 239, 0.4)';
+    ctx.lineWidth = 1.4;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = '#cfe4ee';
+    ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
+    ctx.fillText('TIDEPOOL RESERVE  ' + Math.round(pct * 100) + '%', bx + 12, by + 12);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(bx + 12, by + 17, bw - 24, 5);
+    ctx.fillStyle = pct < 0.3 ? '#f07167' : '#49c2d6';
+    ctx.fillRect(bx + 12, by + 17, (bw - 24) * pct, 5);
+    ctx.restore();
+  }
+
   function drawArchimedesScrew(ctx, time) {
     const pumps = HA.STATE.pumps;
     if (!pumps) return;
@@ -563,6 +592,7 @@
     drawPumpNode(ctx, pumps.nodeA, time, 1);
     drawPumpNode(ctx, pumps.nodeB, time, -1);
     drawWaterParcels(ctx, HA.STATE.waterParcels);
+    drawBasinReserveIndicator(ctx, HA.CONFIG.WIDTH, HA.CONFIG.HEIGHT);
   }
 
   function drawObstacles(ctx, obstacles) {
