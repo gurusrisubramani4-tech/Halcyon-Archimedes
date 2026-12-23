@@ -19,6 +19,36 @@
       HA.WATER.update(dt, state.time);
     }
 
+    // Update two-node Archimedes pump system
+    if (state.pumps) {
+      const a = state.pumps.nodeA;
+      const b = state.pumps.nodeB;
+      const baseY = HA.WATER ? HA.WATER.baseY : 350;
+      a.y1 = baseY + 26;
+      b.y1 = baseY + 26;
+
+      if (a.active) {
+        a.rotation += a.pumpSpeed * dt;
+        a.waterLevel = Math.min(a.capacity, a.waterLevel + a.pumpSpeed * 3.8 * dt);
+      } else {
+        a.waterLevel = Math.max(0, a.waterLevel - 2.2 * dt);
+      }
+
+      if (b.active) {
+        b.rotation += b.pumpSpeed * dt;
+        b.waterLevel = Math.min(b.capacity, b.waterLevel + b.pumpSpeed * 3.4 * dt);
+      } else {
+        b.waterLevel = Math.max(0, b.waterLevel - 2.2 * dt);
+      }
+
+      // Functional water-transfer route between Node A and Node B (equalizes head)
+      const diff = a.waterLevel - b.waterLevel;
+      const flow = diff * 0.45; // positive = A -> B
+      state.pumps.transferFlow = flow;
+      a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
+      b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));
+    }
+
     if (state.mode === state.MODES.PLAYING) {
       HA.PHYSICS.update(dt);
     } else if (state.mode === state.MODES.MENU) {

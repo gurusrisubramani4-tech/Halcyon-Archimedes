@@ -50,6 +50,33 @@
     obstacles: [], // Submerged pillars / walls / ledges
     particles: [], // Splash droplets & bubbles
 
+    // Two-node Archimedes pump system
+    pumps: {
+      nodeA: {
+        id: 'A',
+        label: 'Node A (West)',
+        x1: 192, y1: 376,
+        x2: 128, y2: 152,
+        rotation: 0,
+        pumpSpeed: 3.4,    // rad/s
+        waterLevel: 58,    // 0..100
+        capacity: 100,
+        active: true
+      },
+      nodeB: {
+        id: 'B',
+        label: 'Node B (East)',
+        x1: 1088, y1: 376,
+        x2: 1152, y2: 178,
+        rotation: 0,
+        pumpSpeed: 2.3,    // rad/s
+        waterLevel: 34,    // 0..100
+        capacity: 100,
+        active: true
+      },
+      transferFlow: 0      // signed flow rate A -> B
+    },
+
     input: {
       left: false,
       right: false,

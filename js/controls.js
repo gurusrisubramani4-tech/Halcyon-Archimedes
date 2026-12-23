@@ -57,6 +57,12 @@
           }
         } else if (e.code === 'KeyM') {
           if (HA.AUDIO) HA.AUDIO.toggleMute();
+        } else if (e.code === 'Digit1' && state.pumps) {
+          state.pumps.nodeA.active = !state.pumps.nodeA.active;
+          if (HA.AUDIO) HA.AUDIO.playClick();
+        } else if (e.code === 'Digit2' && state.pumps) {
+          state.pumps.nodeB.active = !state.pumps.nodeB.active;
+          if (HA.AUDIO) HA.AUDIO.playClick();
         }
       });
 
@@ -81,6 +87,23 @@
           const scaleY = HA.CONFIG.HEIGHT / rect.height;
           const wx = (e.clientX - rect.left) * scaleX;
           const wy = (e.clientY - rect.top) * scaleY;
+
+          // Toggle Node A or Node B if clicked directly
+          const pumps = HA.STATE.pumps;
+          if (pumps) {
+            const distA = Math.hypot(wx - (pumps.nodeA.x1 + pumps.nodeA.x2) * 0.5, wy - (pumps.nodeA.y1 + pumps.nodeA.y2) * 0.5);
+            const distB = Math.hypot(wx - (pumps.nodeB.x1 + pumps.nodeB.x2) * 0.5, wy - (pumps.nodeB.y1 + pumps.nodeB.y2) * 0.5);
+            if (distA < 62) {
+              pumps.nodeA.active = !pumps.nodeA.active;
+              if (HA.AUDIO) HA.AUDIO.playClick();
+              return;
+            }
+            if (distB < 62) {
+              pumps.nodeB.active = !pumps.nodeB.active;
+              if (HA.AUDIO) HA.AUDIO.playClick();
+              return;
+            }
+          }
 
           HA.WATER.splash(wx, 18);
           if (HA.PHYSICS) {
