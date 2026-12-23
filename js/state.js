@@ -51,6 +51,16 @@
     particles: [], // Splash droplets & bubbles
     waterParcels: [], // Discrete water parcels moving through screw-pumps, cisterns & transfer route
 
+    // Ambient temperature simulation (expansion & contraction phases)
+    temperature: {
+      current: 22.0,       // degrees Celsius
+      min: 12.0,
+      max: 34.0,
+      phase: 'Expansion',  // 'Expansion' (warming) | 'Contraction' (cooling)
+      efficiency: 1.0,     // multiplier for pump & transfer performance
+      thermalFactor: 0.0   // normalized -1 (cold) .. +1 (warm)
+    },
+
     // Two-node Archimedes pump system
     pumps: {
       nodeA: {

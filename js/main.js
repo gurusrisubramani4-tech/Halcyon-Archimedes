@@ -14,6 +14,21 @@
     const state = HA.STATE;
     state.time += dt;
 
+    // Update ambient temperature cycle (expansion & contraction phases)
+    if (state.temperature) {
+      const temp = state.temperature;
+      const mid = (temp.min + temp.max) * 0.5;
+      const amp = (temp.max - temp.min) * 0.5;
+      const cycleRate = 0.12; // ~52s full thermal cycle
+      const wave = Math.sin(state.time * cycleRate);
+      const slope = Math.cos(state.time * cycleRate);
+      temp.current = mid + wave * amp;
+      temp.thermalFactor = wave; // -1..+1
+      temp.phase = slope >= 0 ? 'Expansion' : 'Contraction';
+      // Warmer expansion boosts fluid mobility; cooler contraction increases viscosity drag
+      temp.efficiency = 0.85 + (wave + 1) * 0.15; // 0.85 .. 1.15
+    }
+
     // Keep water alive on the title screen for ambient atmosphere
     if (HA.WATER) {
       HA.WATER.update(dt, state.time);
@@ -28,15 +43,17 @@
       a.y1 = baseY + 26;
       b.y1 = baseY + 26;
 
+      const tempEff = state.temperature ? state.temperature.efficiency : 1.0;
+
       // Step Node A angular velocity (CW positive, CCW negative)
-      let targetA = a.active ? a.pumpSpeed : 0;
-      if (pc && pc.aCW) targetA = a.maxSpeed;
-      else if (pc && pc.aCCW) targetA = -a.maxSpeed;
+      let targetA = a.active ? a.pumpSpeed * tempEff : 0;
+      if (pc && pc.aCW) targetA = a.maxSpeed * tempEff;
+      else if (pc && pc.aCCW) targetA = -a.maxSpeed * tempEff;
       a.angularVel += (targetA - a.angularVel) * Math.min(1, 5.5 * dt);
       a.rotation += a.angularVel * dt;
 
       if (a.angularVel > 0.15) {
-        a.waterLevel = Math.min(a.capacity, a.waterLevel + a.angularVel * 3.8 * dt);
+        a.waterLevel = Math.min(a.capacity, a.waterLevel + a.angularVel * 3.8 * tempEff * dt);
       } else if (a.angularVel < -0.15) {
         a.waterLevel = Math.max(0, a.waterLevel + a.angularVel * 2.5 * dt);
       } else {
@@ -44,14 +61,14 @@
       }
 
       // Step Node B angular velocity
-      let targetB = b.active ? b.pumpSpeed : 0;
-      if (pc && pc.bCW) targetB = b.maxSpeed;
-      else if (pc && pc.bCCW) targetB = -b.maxSpeed;
+      let targetB = b.active ? b.pumpSpeed * tempEff : 0;
+      if (pc && pc.bCW) targetB = b.maxSpeed * tempEff;
+      else if (pc && pc.bCCW) targetB = -b.maxSpeed * tempEff;
       b.angularVel += (targetB - b.angularVel) * Math.min(1, 5.5 * dt);
       b.rotation += b.angularVel * dt;
 
       if (b.angularVel > 0.15) {
-        b.waterLevel = Math.min(b.capacity, b.waterLevel + b.angularVel * 3.4 * dt);
+        b.waterLevel = Math.min(b.capacity, b.waterLevel + b.angularVel * 3.4 * tempEff * dt);
       } else if (b.angularVel < -0.15) {
         b.waterLevel = Math.max(0, b.waterLevel + b.angularVel * 2.5 * dt);
       } else {
@@ -60,7 +77,7 @@
 
       // Functional water-transfer route between Node A and Node B (equalizes head)
       const diff = a.waterLevel - b.waterLevel;
-      const flow = diff * 0.45; // positive = A -> B
+      const flow = diff * 0.45 * tempEff; // positive = A -> B
       state.pumps.transferFlow = flow;
       a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
       b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));

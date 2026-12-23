@@ -129,6 +129,11 @@ body {
   transition: width 80ms linear;
 }
 
+.gauge-temp {
+  background: linear-gradient(90deg, #56c2ff 0%, #64f5e4 45%, #f5b74d 80%, #f07167 100%);
+  transition: width 180ms ease;
+}
+
 .hud-actions {
   display: flex;
   align-items: center;

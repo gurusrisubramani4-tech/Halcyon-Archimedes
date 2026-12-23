@@ -24,6 +24,8 @@
       el.score = document.getElementById('hud-score');
       el.targets = document.getElementById('hud-targets');
       el.buoyancyBar = document.getElementById('hud-buoyancy-bar');
+      el.tempLabel = document.getElementById('hud-temp-label');
+      el.tempBar = document.getElementById('hud-temp-bar');
       el.hint = document.getElementById('hud-hint');
       el.coords = document.getElementById('hud-coords');
       el.muteBtn = document.getElementById('btn-mute');
@@ -180,6 +182,13 @@
       if (el.buoyancyBar) {
         const pct = Math.max(0, Math.min(100, s.player.buoyancyForce * 62));
         el.buoyancyBar.style.width = pct.toFixed(1) + '%';
+      }
+
+      if (s.temperature && el.tempLabel && el.tempBar) {
+        const t = s.temperature;
+        const pct = Math.max(0, Math.min(100, ((t.current - t.min) / (t.max - t.min)) * 100));
+        el.tempLabel.textContent = t.current.toFixed(1) + '°C • ' + t.phase;
+        el.tempBar.style.width = pct.toFixed(1) + '%';
       }
 
       if (el.coords) {
