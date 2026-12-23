@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HALCYON ARCHIMEDES</title>
+  <link rel="icon" type="image/svg+xml" href="assets/images/favicon.svg">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div id="app">
+    <header class="topbar" aria-label="Game status bar">
+      <div class="brand">
+        <img src="assets/images/emblem.svg" alt="" class="brand-emblem" width="28" height="28">
+        <div>
+          <h1 class="brand-title">Halcyon Archimedes</h1>
+          <p class="brand-subtitle" id="hud-level-name">I. Still Waters</p>
+        </div>
+      </div>
+
+      <div class="hud-metrics" id="hud-metrics">
+        <div class="metric">
+          <span class="metric-label">Level</span>
+          <span class="metric-value" id="hud-level">1 / 3</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Score</span>
+          <span class="metric-value" id="hud-score">0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Beacons</span>
+          <span class="metric-value" id="hud-targets">0 / 3</span>
+        </div>
+        <div class="metric metric-gauge">
+          <span class="metric-label">Buoyancy</span>
+          <div class="gauge-track" aria-label="Buoyancy force">
+            <div class="gauge-fill" id="hud-buoyancy-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hud-actions">
+        <button id="btn-mute" class="icon-btn" type="button" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-reset" class="icon-btn" type="button" title="Reset Level (R)" aria-label="Reset Level">↺</button>
+        <button id="btn-pause" class="icon-btn" type="button" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
+      </div>
+    </header>
+
+    <main class="stage-wrap">
+      <canvas id="game-canvas" width="1280" height="720" aria-label="Halcyon Archimedes game canvas"></canvas>
+
+      <!-- Title Overlay -->
+      <section id="overlay-menu" class="overlay is-visible" aria-labelledby="menu-title">
+        <div class="panel">
+          <img src="assets/images/emblem.svg" alt="Halcyon Archimedes emblem" class="panel-emblem" width="64" height="64">
+          <h2 id="menu-title" class="panel-title">HALCYON ARCHIMEDES</h2>
+          <p class="panel-text">
+            Pilot a brass-hulled hydro-craft across calm Hellenic basins. Master buoyancy,
+            ride live surface waves, and recover every submerged beacon.
+          </p>
+          <div class="panel-controls">
+            <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Thrust</span>
+            <span><kbd>W</kbd><kbd>S</kbd> or <kbd>↑</kbd><kbd>↓</kbd> Ballast</span>
+            <span><kbd>Space</kbd> Pulse Wave</span>
+            <span><kbd>Click</kbd> Ripple Water</span>
+          </div>
+          <div class="panel-actions">
+            <button id="btn-play" class="btn btn-primary" type="button">Launch Vessel</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay" aria-labelledby="pause-title">
+        <div class="panel panel-compact">
+          <h2 id="pause-title" class="panel-title">Paused</h2>
+          <p class="panel-text">Waters held still.</p>
+          <div class="panel-actions">
+            <button id="btn-resume" class="btn btn-primary" type="button">Resume</button>
+            <button id="btn-restart" class="btn btn-secondary" type="button">Restart Level</button>
+            <button id="btn-menu" class="btn btn-ghost" type="button">Main Menu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="overlay-complete" class="overlay" aria-labelledby="complete-title">
+        <div class="panel panel-compact">
+          <h2 id="complete-title" class="panel-title">Basin Cleared</h2>
+          <p class="panel-text" id="complete-summary">All beacons recovered.</p>
+          <div class="panel-actions">
+            <button id="btn-next" class="btn btn-primary" type="button">Next Basin</button>
+            <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="statusbar">
+      <span id="hud-hint">Click the water to send a ripple • Adjust ballast to dive or surface</span>
+      <span id="hud-coords">Depth: 0.0m</span>
+    </footer>
+  </div>
+
+  <!-- Scripts loaded in dependency order (no ES modules so file:// works directly) -->
+  <script src="js/config.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/audio.js"></script>
+  <script src="js/water.js"></script>
+  <script src="js/physics.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/controls.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/hud.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

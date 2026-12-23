@@ -1,0 +1,82 @@
+/*
+ * HALCYON ARCHIMEDES - Game State Module
+ * Single source of truth for runtime state, entities, scoring, and mode transitions.
+ */
+(function (global) {
+  'use strict';
+
+  const HA = (global.HA = global.HA || {});
+
+  const MODES = {
+    MENU: 'menu',
+    PLAYING: 'playing',
+    PAUSED: 'paused',
+    LEVEL_COMPLETE: 'level_complete'
+  };
+
+  function createDefaultPlayer() {
+    return {
+      x: 180,
+      y: 300,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      angularVel: 0,
+      radius: HA.CONFIG.PLAYER.RADIUS,
+      width: HA.CONFIG.PLAYER.WIDTH,
+      height: HA.CONFIG.PLAYER.HEIGHT,
+      density: HA.CONFIG.PLAYER.DEFAULT_DENSITY,
+      submergedRatio: 0,
+      buoyancyForce: 0,
+      wasSubmerged: false,
+      thrustDir: 0
+    };
+  }
+
+  HA.STATE = {
+    MODES: MODES,
+    mode: MODES.MENU,
+    time: 0,
+    levelIndex: 0,
+    levelName: '',
+    levelHint: '',
+    score: 0,
+    waterLevelY: HA.CONFIG.WATER.DEFAULT_LEVEL_Y,
+    pulseCooldown: 0,
+
+    player: createDefaultPlayer(),
+    buoys: [],     // Dynamic floating/sinking props (crates, amphorae, spheres)
+    targets: [],   // Collectible beacons
+    obstacles: [], // Submerged pillars / walls / ledges
+    particles: [], // Splash droplets & bubbles
+
+    input: {
+      left: false,
+      right: false,
+      up: false,
+      down: false,
+      pulse: false
+    },
+
+    resetPlayer: function (spawnX, spawnY) {
+      this.player = createDefaultPlayer();
+      if (typeof spawnX === 'number') this.player.x = spawnX;
+      if (typeof spawnY === 'number') this.player.y = spawnY;
+    },
+
+    setMode: function (nextMode) {
+      this.mode = nextMode;
+      if (HA.HUD && typeof HA.HUD.syncOverlays === 'function') {
+        HA.HUD.syncOverlays(nextMode);
+      }
+    },
+
+    getCollectedCount: function () {
+      let count = 0;
+      for (let i = 0; i < this.targets.length; i++) {
+        if (this.targets[i].collected) count++;
+      }
+      return count;
+    }
+  };
+})(window);
