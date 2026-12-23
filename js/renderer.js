@@ -294,6 +294,183 @@
     }
   }
 
+  function drawArchimedesScrew(ctx, time) {
+    // Positioned on the left cove cliff: lifts water from the ocean basin up to the left cistern
+    const x1 = 192;
+    const y1 = HA.WATER.baseY + 26;
+    const x2 = 128;
+    const y2 = 152;
+    const dx = x2 - x1;
+    const dy = y2 - y1;
+    const length = Math.hypot(dx, dy);
+    const angle = Math.atan2(dy, dx);
+    const radius = 20;
+    const turns = 4.2;
+    const speed = 3.2; // rad/s
+    const phase = time * speed;
+
+    // 1. Timber/stone support trestle frame
+    ctx.save();
+    ctx.strokeStyle = '#5a4028';
+    ctx.lineWidth = 7;
+    ctx.lineCap = 'round';
+    // Lower brace
+    ctx.beginPath();
+    ctx.moveTo(155, HA.WATER.baseY + 34);
+    ctx.lineTo(176, y1 - 8);
+    ctx.stroke();
+    // Mid vertical timber strut
+    ctx.beginPath();
+    ctx.moveTo(138, HA.WATER.baseY + 30);
+    ctx.lineTo(160, (y1 + y2) * 0.5);
+    ctx.stroke();
+    // Upper stone cradle at outlet
+    ctx.fillStyle = '#737f88';
+    ctx.fillRect(114, 152, 26, 22);
+    ctx.restore();
+
+    // 2. Inlet swirling intake highlight
+    const inletPulse = 0.45 + Math.sin(time * 4.5) * 0.16;
+    ctx.fillStyle = `rgba(124, 232, 240, ${inletPulse.toFixed(2)})`;
+    ctx.beginPath();
+    ctx.ellipse(x1, y1, 22, 9, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 3. Draw inclined cylindrical channel & rotating screw in local coordinates
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    // Back wall of cylinder (dark interior)
+    const backGrad = ctx.createLinearGradient(0, -radius, 0, radius);
+    backGrad.addColorStop(0, '#1f3644');
+    backGrad.addColorStop(0.5, '#12222c');
+    backGrad.addColorStop(1, '#1b313e');
+    ctx.fillStyle = backGrad;
+    ctx.fillRect(0, -radius, length, radius * 2);
+
+    // Back half of spiral blades (behind central shaft)
+    const segs = 90;
+    ctx.strokeStyle = '#7a5722';
+    ctx.lineWidth = 6.5;
+    ctx.lineCap = 'round';
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs;
+      const t1 = (i + 1) / segs;
+      const a0 = t0 * Math.PI * 2 * turns - phase;
+      const a1 = t1 * Math.PI * 2 * turns - phase;
+      if (Math.sin(a0) <= 0) {
+        ctx.beginPath();
+        ctx.moveTo(t0 * length, Math.cos(a0) * (radius - 3));
+        ctx.lineTo(t1 * length, Math.cos(a1) * (radius - 3));
+        ctx.stroke();
+      }
+    }
+
+    // Water pockets moving up between spiral flights
+    for (let p = 0; p < 5; p++) {
+      const frac = ((p / 5) + (phase / (Math.PI * 2 * turns))) % 1;
+      const px = frac * length;
+      const py = 5 + Math.sin(frac * Math.PI * 4) * 2;
+      ctx.fillStyle = 'rgba(84, 218, 236, 0.72)';
+      ctx.beginPath();
+      ctx.ellipse(px, py, 10, 6.5, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Central brass/wood auger shaft
+    const shaftGrad = ctx.createLinearGradient(0, -5, 0, 5);
+    shaftGrad.addColorStop(0, '#f0cc7a');
+    shaftGrad.addColorStop(0.5, '#9b6e26');
+    shaftGrad.addColorStop(1, '#5a3d12');
+    ctx.fillStyle = shaftGrad;
+    ctx.fillRect(-6, -4.5, length + 14, 9);
+
+    // Front half of spiral blades (bright brass highlight)
+    ctx.strokeStyle = '#e6b85c';
+    ctx.lineWidth = 6.5;
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs;
+      const t1 = (i + 1) / segs;
+      const a0 = t0 * Math.PI * 2 * turns - phase;
+      const a1 = t1 * Math.PI * 2 * turns - phase;
+      if (Math.sin(a0) > 0) {
+        ctx.beginPath();
+        ctx.moveTo(t0 * length, Math.cos(a0) * (radius - 3));
+        ctx.lineTo(t1 * length, Math.cos(a1) * (radius - 3));
+        ctx.stroke();
+      }
+    }
+
+    // Specular edge on front spiral blades
+    ctx.strokeStyle = 'rgba(255, 240, 195, 0.5)';
+    ctx.lineWidth = 2;
+    for (let i = 0; i < segs; i++) {
+      const t0 = i / segs;
+      const t1 = (i + 1) / segs;
+      const a0 = t0 * Math.PI * 2 * turns - phase;
+      const a1 = t1 * Math.PI * 2 * turns - phase;
+      if (Math.sin(a0) > 0.35) {
+        ctx.beginPath();
+        ctx.moveTo(t0 * length, Math.cos(a0) * (radius - 4.5));
+        ctx.lineTo(t1 * length, Math.cos(a1) * (radius - 4.5));
+        ctx.stroke();
+      }
+    }
+
+    // Translucent glass/bronze cylindrical outer casing rims
+    ctx.strokeStyle = 'rgba(180, 224, 236, 0.42)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(0, -radius);
+    ctx.lineTo(length, -radius);
+    ctx.moveTo(0, radius);
+    ctx.lineTo(length, radius);
+    ctx.stroke();
+
+    // Brass bearing collars at inlet and outlet
+    ctx.fillStyle = '#c49138';
+    ctx.strokeStyle = '#5c3d0c';
+    ctx.lineWidth = 1.5;
+    ctx.fillRect(-3, -radius - 3, 9, radius * 2 + 6);
+    ctx.strokeRect(-3, -radius - 3, 9, radius * 2 + 6);
+    ctx.fillRect(length - 6, -radius - 3, 9, radius * 2 + 6);
+    ctx.strokeRect(length - 6, -radius - 3, 9, radius * 2 + 6);
+
+    // Subtle hand-crank / drive wheel on the upper end
+    ctx.save();
+    ctx.translate(length + 10, 0);
+    ctx.rotate(phase);
+    ctx.strokeStyle = '#d9aa4e';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 0, 10, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(-10, 0);
+    ctx.lineTo(10, 0);
+    ctx.moveTo(0, -10);
+    ctx.lineTo(0, 10);
+    ctx.stroke();
+    ctx.restore();
+
+    ctx.restore();
+
+    // 4. Outlet pouring arc into the left upper cistern
+    ctx.save();
+    const pourGrad = ctx.createLinearGradient(x2, y2, x2 - 22, y2 + 12);
+    pourGrad.addColorStop(0, 'rgba(165, 244, 255, 0.85)');
+    pourGrad.addColorStop(1, 'rgba(84, 210, 232, 0.25)');
+    ctx.strokeStyle = pourGrad;
+    ctx.lineWidth = 7 + Math.sin(time * 8) * 1.2;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(x2 - 2, y2 + 2);
+    ctx.quadraticCurveTo(x2 - 18, y2 - 6, x2 - 28, y2 + 6);
+    ctx.stroke();
+    ctx.restore();
+  }
+
   function drawObstacles(ctx, obstacles) {
     const c = HA.CONFIG.COLORS;
     for (let i = 0; i < obstacles.length; i++) {
@@ -531,6 +708,7 @@
 
       drawSky(ctx, w, h, state.time);
       drawCoastalCove(ctx, w, h, HA.WATER.baseY, state.time);
+      drawArchimedesScrew(ctx, state.time);
       drawObstacles(ctx, state.obstacles);
       drawTargets(ctx, state.targets, state.time);
       drawBuoys(ctx, state.buoys);
