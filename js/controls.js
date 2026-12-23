@@ -63,11 +63,31 @@
         } else if (e.code === 'Digit2' && state.pumps) {
           state.pumps.nodeB.active = !state.pumps.nodeB.active;
           if (HA.AUDIO) HA.AUDIO.playClick();
+        } else if (e.code === 'KeyQ' && state.pumps) {
+          state.pumps.controls.aCCW = true;
+        } else if (e.code === 'KeyE' && state.pumps) {
+          state.pumps.controls.aCW = true;
+        } else if (e.code === 'KeyJ' && state.pumps) {
+          state.pumps.controls.bCCW = true;
+        } else if (e.code === 'KeyL' && state.pumps) {
+          state.pumps.controls.bCW = true;
+        } else if ((e.code === 'Equal' || e.code === 'NumpadAdd') && state.pumps) {
+          state.pumps.nodeA.pumpSpeed = Math.min(state.pumps.nodeA.maxSpeed, state.pumps.nodeA.pumpSpeed + 0.6);
+          state.pumps.nodeB.pumpSpeed = Math.min(state.pumps.nodeB.maxSpeed, state.pumps.nodeB.pumpSpeed + 0.6);
+        } else if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && state.pumps) {
+          state.pumps.nodeA.pumpSpeed = Math.max(0.5, state.pumps.nodeA.pumpSpeed - 0.6);
+          state.pumps.nodeB.pumpSpeed = Math.max(0.5, state.pumps.nodeB.pumpSpeed - 0.6);
         }
       });
 
       window.addEventListener('keyup', function (e) {
         mapKey(e.code, false);
+        const pc = HA.STATE.pumps && HA.STATE.pumps.controls;
+        if (!pc) return;
+        if (e.code === 'KeyQ') pc.aCCW = false;
+        else if (e.code === 'KeyE') pc.aCW = false;
+        else if (e.code === 'KeyJ') pc.bCCW = false;
+        else if (e.code === 'KeyL') pc.bCW = false;
       });
 
       window.addEventListener('blur', function () {
@@ -111,6 +131,25 @@
           }
           if (HA.AUDIO) HA.AUDIO.playSplash(0.5);
         });
+
+        // Mouse wheel adjusts rotation speed/direction over Node A or Node B
+        canvas.addEventListener('wheel', function (e) {
+          const pumps = HA.STATE.pumps;
+          if (!pumps) return;
+          const rect = canvas.getBoundingClientRect();
+          const wx = (e.clientX - rect.left) * (HA.CONFIG.WIDTH / rect.width);
+          const wy = (e.clientY - rect.top) * (HA.CONFIG.HEIGHT / rect.height);
+          const distA = Math.hypot(wx - (pumps.nodeA.x1 + pumps.nodeA.x2) * 0.5, wy - (pumps.nodeA.y1 + pumps.nodeA.y2) * 0.5);
+          const distB = Math.hypot(wx - (pumps.nodeB.x1 + pumps.nodeB.x2) * 0.5, wy - (pumps.nodeB.y1 + pumps.nodeB.y2) * 0.5);
+          const delta = e.deltaY < 0 ? 0.6 : -0.6;
+          if (distA < 90) {
+            e.preventDefault();
+            pumps.nodeA.angularVel = Math.max(-pumps.nodeA.maxSpeed, Math.min(pumps.nodeA.maxSpeed, pumps.nodeA.angularVel + delta * 1.6));
+          } else if (distB < 90) {
+            e.preventDefault();
+            pumps.nodeB.angularVel = Math.max(-pumps.nodeB.maxSpeed, Math.min(pumps.nodeB.maxSpeed, pumps.nodeB.angularVel + delta * 1.6));
+          }
+        }, { passive: false });
       }
     }
   };

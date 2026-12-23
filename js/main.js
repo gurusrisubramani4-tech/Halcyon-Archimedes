@@ -19,26 +19,43 @@
       HA.WATER.update(dt, state.time);
     }
 
-    // Update two-node Archimedes pump system
+    // Update two-node Archimedes pump system with smooth accel/decel
     if (state.pumps) {
       const a = state.pumps.nodeA;
       const b = state.pumps.nodeB;
+      const pc = state.pumps.controls;
       const baseY = HA.WATER ? HA.WATER.baseY : 350;
       a.y1 = baseY + 26;
       b.y1 = baseY + 26;
 
-      if (a.active) {
-        a.rotation += a.pumpSpeed * dt;
-        a.waterLevel = Math.min(a.capacity, a.waterLevel + a.pumpSpeed * 3.8 * dt);
+      // Step Node A angular velocity (CW positive, CCW negative)
+      let targetA = a.active ? a.pumpSpeed : 0;
+      if (pc && pc.aCW) targetA = a.maxSpeed;
+      else if (pc && pc.aCCW) targetA = -a.maxSpeed;
+      a.angularVel += (targetA - a.angularVel) * Math.min(1, 5.5 * dt);
+      a.rotation += a.angularVel * dt;
+
+      if (a.angularVel > 0.15) {
+        a.waterLevel = Math.min(a.capacity, a.waterLevel + a.angularVel * 3.8 * dt);
+      } else if (a.angularVel < -0.15) {
+        a.waterLevel = Math.max(0, a.waterLevel + a.angularVel * 2.5 * dt);
       } else {
-        a.waterLevel = Math.max(0, a.waterLevel - 2.2 * dt);
+        a.waterLevel = Math.max(0, a.waterLevel - 1.5 * dt);
       }
 
-      if (b.active) {
-        b.rotation += b.pumpSpeed * dt;
-        b.waterLevel = Math.min(b.capacity, b.waterLevel + b.pumpSpeed * 3.4 * dt);
+      // Step Node B angular velocity
+      let targetB = b.active ? b.pumpSpeed : 0;
+      if (pc && pc.bCW) targetB = b.maxSpeed;
+      else if (pc && pc.bCCW) targetB = -b.maxSpeed;
+      b.angularVel += (targetB - b.angularVel) * Math.min(1, 5.5 * dt);
+      b.rotation += b.angularVel * dt;
+
+      if (b.angularVel > 0.15) {
+        b.waterLevel = Math.min(b.capacity, b.waterLevel + b.angularVel * 3.4 * dt);
+      } else if (b.angularVel < -0.15) {
+        b.waterLevel = Math.max(0, b.waterLevel + b.angularVel * 2.5 * dt);
       } else {
-        b.waterLevel = Math.max(0, b.waterLevel - 2.2 * dt);
+        b.waterLevel = Math.max(0, b.waterLevel - 1.5 * dt);
       }
 
       // Functional water-transfer route between Node A and Node B (equalizes head)

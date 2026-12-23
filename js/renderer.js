@@ -473,14 +473,16 @@
     ctx.fill();
 
     // Text label & speed
+    const vel = typeof node.angularVel === 'number' ? node.angularVel : (node.active ? node.pumpSpeed : 0);
+    const dirLabel = Math.abs(vel) < 0.2 ? 'IDLE' : (vel > 0 ? 'CW' : 'CCW');
     ctx.fillStyle = '#edf6f9';
     ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
-    ctx.fillText('NODE ' + node.id + (node.active ? '  ACTIVE' : '  IDLE'), bx + 26, by + 18);
+    ctx.fillText('NODE ' + node.id + '  ' + dirLabel, bx + 26, by + 18);
 
     ctx.fillStyle = '#9ec0d1';
     ctx.font = '10px "Segoe UI", system-ui, sans-serif';
     const pct = Math.round((node.waterLevel / node.capacity) * 100);
-    ctx.fillText(pct + '% • ' + (node.active ? node.pumpSpeed.toFixed(1) : '0.0') + ' rad/s', bx + 12, by + 32);
+    ctx.fillText(pct + '% • ' + vel.toFixed(1) + ' rad/s', bx + 12, by + 32);
 
     // Capacity fill bar
     ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';

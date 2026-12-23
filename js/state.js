@@ -59,7 +59,9 @@
         x1: 192, y1: 376,
         x2: 128, y2: 152,
         rotation: 0,
-        pumpSpeed: 3.4,    // rad/s
+        pumpSpeed: 3.4,    // target magnitude (rad/s)
+        angularVel: 3.4,   // live signed angular velocity (rad/s)
+        maxSpeed: 7.0,
         waterLevel: 58,    // 0..100
         capacity: 100,
         active: true
@@ -70,12 +72,22 @@
         x1: 1088, y1: 376,
         x2: 1152, y2: 178,
         rotation: 0,
-        pumpSpeed: 2.3,    // rad/s
+        pumpSpeed: 2.3,    // target magnitude (rad/s)
+        angularVel: 2.3,   // live signed angular velocity (rad/s)
+        maxSpeed: 7.0,
         waterLevel: 34,    // 0..100
         capacity: 100,
         active: true
       },
-      transferFlow: 0      // signed flow rate A -> B
+      transferFlow: 0,     // signed flow rate A -> B
+      controls: {
+        aCW: false,
+        aCCW: false,
+        bCW: false,
+        bCCW: false,
+        dragNode: null,
+        lastDragY: 0
+      }
     },
 
     input: {
