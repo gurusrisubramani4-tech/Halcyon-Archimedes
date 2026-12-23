@@ -535,12 +535,32 @@
     ctx.restore();
   }
 
+  function drawWaterParcels(ctx, parcels) {
+    if (!parcels || !parcels.length) return;
+    ctx.save();
+    for (let i = 0; i < parcels.length; i++) {
+      const p = parcels[i];
+      ctx.fillStyle = p.stage === 'transfer' ? 'rgba(130, 248, 255, 0.92)' : 'rgba(92, 224, 242, 0.88)';
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Specular glint for liquid bead look
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+      ctx.beginPath();
+      ctx.arc(p.x - p.r * 0.28, p.y - p.r * 0.28, p.r * 0.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
   function drawArchimedesScrew(ctx, time) {
     const pumps = HA.STATE.pumps;
     if (!pumps) return;
     drawTransferRoute(ctx, pumps.nodeA, pumps.nodeB, pumps.transferFlow, time);
     drawPumpNode(ctx, pumps.nodeA, time, 1);
     drawPumpNode(ctx, pumps.nodeB, time, -1);
+    drawWaterParcels(ctx, HA.STATE.waterParcels);
   }
 
   function drawObstacles(ctx, obstacles) {

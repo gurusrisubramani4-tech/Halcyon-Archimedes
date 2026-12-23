@@ -49,6 +49,7 @@
     targets: [],   // Collectible beacons
     obstacles: [], // Submerged pillars / walls / ledges
     particles: [], // Splash droplets & bubbles
+    waterParcels: [], // Discrete water parcels moving through screw-pumps, cisterns & transfer route
 
     // Two-node Archimedes pump system
     pumps: {

@@ -47,6 +47,9 @@
       state.pumps.transferFlow = flow;
       a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
       b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));
+
+      // Custom water parcel simulation
+      updateWaterParcels(dt, state, a, b, flow, baseY);
     }
 
     if (state.mode === state.MODES.PLAYING) {
@@ -57,6 +60,104 @@
       const surfaceY = HA.WATER.getSurfaceY(p.x);
       p.y += (surfaceY - p.y) * 4 * dt;
       p.angle = Math.atan(HA.WATER.getSurfaceSlope(p.x)) * 0.7;
+    }
+  }
+
+  let parcelSpawnTimer = 0;
+
+  function updateWaterParcels(dt, state, nodeA, nodeB, transferFlow, baseY) {
+    const parcels = state.waterParcels;
+    const maxParcels = 48;
+    parcelSpawnTimer += dt;
+
+    // 1. Spawn parcels at active pump inlets
+    if (parcelSpawnTimer >= 0.24 && parcels.length < maxParcels) {
+      parcelSpawnTimer = 0;
+      if (nodeA.active) {
+        parcels.push({ stage: 'screw', nodeId: 'A', t: 0, x: nodeA.x1, y: nodeA.y1, vx: 0, vy: 0, r: 4.8 + Math.random() * 1.4 });
+      }
+      if (nodeB.active) {
+        parcels.push({ stage: 'screw', nodeId: 'B', t: 0, x: nodeB.x1, y: nodeB.y1, vx: 0, vy: 0, r: 4.8 + Math.random() * 1.4 });
+      }
+    }
+
+    const grav = 620;
+    for (let i = parcels.length - 1; i >= 0; i--) {
+      const p = parcels[i];
+      const node = p.nodeId === 'A' ? nodeA : nodeB;
+      const dir = p.nodeId === 'A' ? 1 : -1;
+
+      if (p.stage === 'screw') {
+        if (node.active) {
+          p.t += (node.pumpSpeed / 9.2) * dt;
+        } else {
+          // Gravity slips idle parcel back toward the inlet
+          p.t -= 0.25 * dt;
+          if (p.t <= 0) {
+            parcels.splice(i, 1);
+            continue;
+          }
+        }
+
+        // Compute world position inside the inclined helical chamber
+        const dx = node.x2 - node.x1;
+        const dy = node.y2 - node.y1;
+        const len = Math.hypot(dx, dy) || 1;
+        const nx = -dy / len;
+        const ny = dx / len;
+        const spiralOffset = Math.sin(p.t * Math.PI * 8.4 - node.rotation) * 5;
+        p.x = node.x1 + dx * p.t + nx * spiralOffset;
+        p.y = node.y1 + dy * p.t + ny * spiralOffset;
+
+        // Reached upper cistern outlet!
+        if (p.t >= 1) {
+          node.waterLevel = Math.min(node.capacity, node.waterLevel + 1.1);
+          const shouldTransfer =
+            (p.nodeId === 'A' && transferFlow > 2.2) ||
+            (p.nodeId === 'B' && transferFlow < -2.2);
+          if (shouldTransfer) {
+            p.stage = 'transfer';
+            p.t = 0;
+            p.from = p.nodeId;
+          } else {
+            p.stage = 'falling';
+            p.vx = -dir * (38 + Math.random() * 24);
+            p.vy = -30 - Math.random() * 25;
+          }
+        }
+      } else if (p.stage === 'transfer') {
+        p.t += 0.55 * dt;
+        const startX = p.from === 'A' ? 146 : HA.CONFIG.WIDTH - 154;
+        const startY = p.from === 'A' ? 146 : 172;
+        const endX = p.from === 'A' ? HA.CONFIG.WIDTH - 154 : 146;
+        const endY = p.from === 'A' ? 172 : 146;
+        const u = 1 - p.t;
+        p.x = u * u * startX + 2 * u * p.t * ((startX + endX) * 0.5) + p.t * p.t * endX;
+        p.y = u * u * startY + 2 * u * p.t * 128 + p.t * p.t * endY;
+        if (p.t >= 1) {
+          const targetNode = p.from === 'A' ? nodeB : nodeA;
+          targetNode.waterLevel = Math.min(targetNode.capacity, targetNode.waterLevel + 0.9);
+          p.stage = 'falling';
+          p.x = endX;
+          p.y = endY;
+          p.vx = p.from === 'A' ? -28 : 28;
+          p.vy = 15;
+        }
+      } else if (p.stage === 'falling') {
+        // Gravity + collision with water surface
+        p.vy += grav * dt;
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        const surfY = HA.WATER ? HA.WATER.getSurfaceY(p.x) : baseY;
+        if (p.y >= surfY) {
+          if (HA.WATER) HA.WATER.splash(p.x, 1.8);
+          if (HA.PHYSICS) HA.PHYSICS.spawnSplashParticles(p.x, surfY, 2, 0.35);
+          parcels.splice(i, 1);
+        } else if (p.y > HA.CONFIG.HEIGHT) {
+          parcels.splice(i, 1);
+        }
+      }
     }
   }
 
