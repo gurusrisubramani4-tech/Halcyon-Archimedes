@@ -30,14 +30,53 @@
       el.completeSummary = document.getElementById('complete-summary');
 
       el.overlayMenu = document.getElementById('overlay-menu');
+      el.overlayLevels = document.getElementById('overlay-levels');
+      el.overlayInstructions = document.getElementById('overlay-instructions');
+      el.overlaySettings = document.getElementById('overlay-settings');
+      el.overlayCredits = document.getElementById('overlay-credits');
       el.overlayPause = document.getElementById('overlay-pause');
       el.overlayComplete = document.getElementById('overlay-complete');
+      el.levelGrid = document.getElementById('level-grid');
+      el.settingSound = document.getElementById('setting-sound');
+      el.settingWaves = document.getElementById('setting-waves');
+      el.settingDebug = document.getElementById('setting-debug');
+
+      this.buildLevelGrid();
 
       bindClick(document.getElementById('btn-play'), function () {
         HA.STATE.score = 0;
         HA.LEVELS.load(0);
         HA.STATE.setMode(HA.STATE.MODES.PLAYING);
       });
+
+      bindClick(document.getElementById('btn-open-levels'), () => this.showOverlay(el.overlayLevels));
+      bindClick(document.getElementById('btn-open-instructions'), () => this.showOverlay(el.overlayInstructions));
+      bindClick(document.getElementById('btn-open-settings'), () => this.showOverlay(el.overlaySettings));
+      bindClick(document.getElementById('btn-open-credits'), () => this.showOverlay(el.overlayCredits));
+
+      bindClick(document.getElementById('btn-levels-back'), () => this.showOverlay(el.overlayMenu));
+      bindClick(document.getElementById('btn-instructions-back'), () => this.showOverlay(el.overlayMenu));
+      bindClick(document.getElementById('btn-settings-back'), () => this.showOverlay(el.overlayMenu));
+      bindClick(document.getElementById('btn-credits-back'), () => this.showOverlay(el.overlayMenu));
+
+      if (el.settingSound) {
+        el.settingSound.addEventListener('change', function () {
+          if (HA.AUDIO) {
+            HA.AUDIO.muted = !el.settingSound.checked;
+            HA.HUD.updateMuteButton();
+          }
+        });
+      }
+      if (el.settingWaves) {
+        el.settingWaves.addEventListener('input', function () {
+          HA.CONFIG.WATER.AMBIENT_WAVE_AMP = parseFloat(el.settingWaves.value);
+        });
+      }
+      if (el.settingDebug) {
+        el.settingDebug.addEventListener('change', function () {
+          HA.CONFIG.DEBUG = el.settingDebug.checked;
+        });
+      }
 
       bindClick(document.getElementById('btn-pause'), function () {
         const s = HA.STATE;
@@ -85,9 +124,45 @@
       this.syncOverlays(HA.STATE.mode);
     },
 
+    buildLevelGrid: function () {
+      if (!el.levelGrid || !HA.LEVELS) return;
+      el.levelGrid.innerHTML = '';
+      HA.LEVELS.list.forEach(function (lvl, idx) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'level-card';
+        card.innerHTML =
+          '<div class="level-card-num">Basin ' + (idx + 1) + '</div>' +
+          '<div class="level-card-title">' + lvl.name + '</div>' +
+          '<div class="level-card-meta">' + lvl.targets.length + ' beacons &bull; ' + lvl.buoys.length + ' buoys</div>';
+        bindClick(card, function () {
+          HA.STATE.score = 0;
+          HA.LEVELS.load(idx);
+          HA.STATE.setMode(HA.STATE.MODES.PLAYING);
+        });
+        el.levelGrid.appendChild(card);
+      });
+    },
+
+    showOverlay: function (target) {
+      const list = [
+        el.overlayMenu,
+        el.overlayLevels,
+        el.overlayInstructions,
+        el.overlaySettings,
+        el.overlayCredits,
+        el.overlayPause,
+        el.overlayComplete
+      ];
+      list.forEach(function (node) {
+        if (node) node.classList.toggle('is-visible', node === target);
+      });
+    },
+
     updateMuteButton: function () {
       if (!el.muteBtn || !HA.AUDIO) return;
       el.muteBtn.textContent = HA.AUDIO.muted ? '🔇' : '🔊';
+      if (el.settingSound) el.settingSound.checked = !HA.AUDIO.muted;
     },
 
     updateStatic: function () {
@@ -115,14 +190,18 @@
 
     syncOverlays: function (mode) {
       const M = HA.STATE.MODES;
-      if (el.overlayMenu) el.overlayMenu.classList.toggle('is-visible', mode === M.MENU);
-      if (el.overlayPause) el.overlayPause.classList.toggle('is-visible', mode === M.PAUSED);
-      if (el.overlayComplete) {
-        el.overlayComplete.classList.toggle('is-visible', mode === M.LEVEL_COMPLETE);
-        if (mode === M.LEVEL_COMPLETE && el.completeSummary) {
+      if (mode === M.MENU) {
+        this.showOverlay(el.overlayMenu);
+      } else if (mode === M.PAUSED) {
+        this.showOverlay(el.overlayPause);
+      } else if (mode === M.LEVEL_COMPLETE) {
+        if (el.completeSummary) {
           el.completeSummary.textContent =
             HA.STATE.levelName + ' cleared! Total Score: ' + HA.STATE.score;
         }
+        this.showOverlay(el.overlayComplete);
+      } else {
+        this.showOverlay(null);
       }
     }
   };
