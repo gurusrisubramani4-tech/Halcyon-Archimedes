@@ -9,9 +9,13 @@
 
   const LEVELS = [
     {
-      name: 'I. Still Waters',
-      hint: 'Hold S / ↓ to flood ballast and dive • Hold W / ↑ to surface',
+      name: 'I. Sheltered Cove',
+      hint: 'SHELTERED COVE: Rotate pumps (Q/E & J/L or Mouse Wheel) to lift tidepool water into the cistern • Expansion raises efficiency',
       waterLevelY: 350,
+      hasMoonTideEddies: false,
+      hasTwoNodeSystem: true,
+      hasUpperCistern: true,
+      hasTransferRoute: true,
       spawn: { x: 180, y: 310 },
       obstacles: [
         { x: 460, y: 470, w: 90, h: 250 },
