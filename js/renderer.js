@@ -618,25 +618,32 @@
   }
 
   function drawMoonTideEddies(ctx, w, h, waterBaseY, time) {
-    if (!HA.STATE.hasMoonTideEddies) return;
+    if (!HA.STATE.hasMoonTideEddies || !HA.STATE.eddies) return;
     ctx.save();
-    for (let i = 0; i < 2; i++) {
-      const ex = w * (0.34 + i * 0.34) + Math.sin(time * (0.55 + i * 0.25) + i * 2) * 110;
-      const ey = waterBaseY + 125 + Math.cos(time * 0.8 + i) * 35;
-      const r = 44 + Math.sin(time * 1.4 + i) * 6;
-
-      ctx.translate(ex, ey);
-      ctx.rotate(time * (i === 0 ? 1.8 : -2.1));
+    for (let i = 0; i < HA.STATE.eddies.length; i++) {
+      const ed = HA.STATE.eddies[i];
+      ctx.save();
+      ctx.translate(ed.x, ed.y);
+      ctx.rotate(time * (ed.dir * 1.9));
       for (let arm = 0; arm < 3; arm++) {
         ctx.rotate((Math.PI * 2) / 3);
-        ctx.strokeStyle = 'rgba(130, 232, 255, 0.38)';
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = HA.STATE.eddyBlocking
+          ? 'rgba(240, 113, 103, 0.55)'
+          : 'rgba(130, 232, 255, 0.42)';
+        ctx.lineWidth = 3.2;
         ctx.lineCap = 'round';
         ctx.beginPath();
-        ctx.arc(r * 0.32, 0, r * 0.45, 0.2, Math.PI * 1.15);
+        ctx.arc(ed.r * 0.32, 0, ed.r * 0.45, 0.2, Math.PI * 1.15);
         ctx.stroke();
       }
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.restore();
+    }
+    if (HA.STATE.eddyBlocking) {
+      ctx.fillStyle = 'rgba(240, 113, 103, 0.9)';
+      ctx.font = 'bold 11px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('EDDY INTERFERENCE — TRANSFER REDUCED', w * 0.5, 114);
+      ctx.textAlign = 'start';
     }
     ctx.restore();
   }

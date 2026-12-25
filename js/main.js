@@ -75,9 +75,26 @@
         b.waterLevel = Math.max(0, b.waterLevel - 1.5 * dt);
       }
 
+      // Update moving receding moon-tide eddies (environmental obstacles)
+      state.eddies = [];
+      let eddyBlockFactor = 1.0;
+      if (state.hasMoonTideEddies) {
+        for (let i = 0; i < 2; i++) {
+          const ex = HA.CONFIG.WIDTH * (0.34 + i * 0.34) + Math.sin(state.time * (0.55 + i * 0.25) + i * 2) * 110;
+          const ey = baseY + 125 + Math.cos(state.time * 0.8 + i) * 35;
+          const r = 46 + Math.sin(state.time * 1.4 + i) * 6;
+          state.eddies.push({ x: ex, y: ey, r: r, dir: i === 0 ? 1 : -1 });
+          // When an eddy sweeps near the central transfer column, reduce aqueduct flow
+          if (Math.abs(ex - HA.CONFIG.WIDTH * 0.5) < 95) {
+            eddyBlockFactor = 0.25;
+          }
+        }
+      }
+      state.eddyBlocking = eddyBlockFactor < 1.0;
+
       // Functional water-transfer route between Node A and Node B (equalizes head)
       const diff = a.waterLevel - b.waterLevel;
-      const flow = diff * 0.45 * tempEff; // positive = A -> B
+      const flow = diff * 0.45 * tempEff * eddyBlockFactor; // positive = A -> B
       state.pumps.transferFlow = flow;
       a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
       b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));
@@ -228,8 +245,21 @@
           p.vy = 15;
         }
       } else if (p.stage === 'falling') {
-        // Gravity + collision with water surface
+        // Gravity + collision with eddies and water surface
         p.vy += grav * dt;
+        if (state.eddies && state.eddies.length) {
+          for (let e = 0; e < state.eddies.length; e++) {
+            const ed = state.eddies[e];
+            const dx = p.x - ed.x;
+            const dy = p.y - ed.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < ed.r + p.r) {
+              // Swirl parcel tangentially off course
+              p.vx += (-dy / (dist || 1)) * ed.dir * 260 * dt;
+              p.vy += (dx / (dist || 1)) * ed.dir * 180 * dt;
+            }
+          }
+        }
         p.x += p.vx * dt;
         p.y += p.vy * dt;
 
