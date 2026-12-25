@@ -143,6 +143,53 @@
     }
   }
 
+  function resolveCircleCircle(a, b) {
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const minDist = a.radius + b.radius;
+    const distSq = dx * dx + dy * dy;
+    if (distSq >= minDist * minDist || distSq < 0.0001) return;
+
+    const dist = Math.sqrt(distSq);
+    const nx = dx / dist;
+    const ny = dy / dist;
+    const overlap = minDist - dist;
+
+    // Separate proportionally
+    a.x -= nx * overlap * 0.5;
+    a.y -= ny * overlap * 0.5;
+    b.x += nx * overlap * 0.5;
+    b.y += ny * overlap * 0.5;
+
+    // Relative velocity impulse along normal
+    const rvx = b.vx - a.vx;
+    const rvy = b.vy - a.vy;
+    const velAlongNormal = rvx * nx + rvy * ny;
+    if (velAlongNormal > 0) return;
+
+    const restitution = 0.55;
+    const impulse = -(1 + restitution) * velAlongNormal * 0.5;
+    a.vx -= impulse * nx;
+    a.vy -= impulse * ny;
+    b.vx += impulse * nx;
+    b.vy += impulse * ny;
+  }
+
+  function applyEddyCurrents(body, eddies, dt) {
+    if (!eddies || !eddies.length) return;
+    for (let i = 0; i < eddies.length; i++) {
+      const ed = eddies[i];
+      const dx = body.x - ed.x;
+      const dy = body.y - ed.y;
+      const dist = Math.hypot(dx, dy);
+      if (dist < ed.r + body.radius) {
+        const strength = (1 - dist / (ed.r + body.radius)) * 420;
+        body.vx += (-dy / (dist || 1)) * ed.dir * strength * dt;
+        body.vy += (dx / (dist || 1)) * ed.dir * (strength * 0.65) * dt;
+      }
+    }
+  }
+
   const Physics = {
     spawnSplashParticles: spawnSplashParticles,
 
@@ -185,11 +232,35 @@
       }
 
       // Integrate player
+      applyEddyCurrents(p, state.eddies, dt);
       applyBuoyancyBody(p, dt, true);
 
       // Integrate dynamic buoys/props
       for (let i = 0; i < state.buoys.length; i++) {
+        applyEddyCurrents(state.buoys[i], state.eddies, dt);
         applyBuoyancyBody(state.buoys[i], dt, false);
+      }
+
+      // Accurate sprite-to-sprite collisions (player <-> buoys, buoy <-> buoy)
+      for (let i = 0; i < state.buoys.length; i++) {
+        resolveCircleCircle(p, state.buoys[i]);
+        for (let j = i + 1; j < state.buoys.length; j++) {
+          resolveCircleCircle(state.buoys[i], state.buoys[j]);
+        }
+      }
+
+      // Screw-pump inlet proximity interaction (bubbles & gentle intake wake)
+      if (state.pumps) {
+        [state.pumps.nodeA, state.pumps.nodeB].forEach(function (node) {
+          if (!node || Math.abs(node.angularVel) < 0.4) return;
+          const dx = node.x1 - p.x;
+          const dy = node.y1 - p.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist < 85 && dist > 1) {
+            p.vx += (dx / dist) * 55 * dt;
+            if (Math.random() < 0.25) spawnBubble(node.x1, node.y1);
+          }
+        });
       }
 
       // Obstacle collisions
