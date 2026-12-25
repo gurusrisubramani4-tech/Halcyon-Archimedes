@@ -32,9 +32,14 @@
       ]
     },
     {
-      name: 'II. Sunken Colonnade',
-      hint: 'Weave beneath the marble arches • Press Space to pulse the surface',
+      name: 'II. High-Pressure Tidepool',
+      hint: 'HIGH-PRESSURE TIDEPOOL: Coordinate both nodes against moving moon-tide eddies & rapid thermal swings',
       waterLevelY: 310,
+      hasMoonTideEddies: true,
+      hasTwoNodeSystem: true,
+      hasUpperCistern: true,
+      hasTransferRoute: true,
+      tempCycleRate: 0.24,
       spawn: { x: 140, y: 270 },
       obstacles: [
         { x: 320, y: 380, w: 68, h: 340 },
@@ -92,6 +97,8 @@
       state.levelIndex = safeIndex;
       state.levelName = def.name;
       state.levelHint = def.hint;
+      state.hasMoonTideEddies = Boolean(def.hasMoonTideEddies);
+      state.tempCycleRate = def.tempCycleRate || 0.12;
       state.waterLevelY = def.waterLevelY;
       state.particles = [];
       state.pulseCooldown = 0;

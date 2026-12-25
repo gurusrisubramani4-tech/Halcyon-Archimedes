@@ -617,6 +617,30 @@
     ctx.restore();
   }
 
+  function drawMoonTideEddies(ctx, w, h, waterBaseY, time) {
+    if (!HA.STATE.hasMoonTideEddies) return;
+    ctx.save();
+    for (let i = 0; i < 2; i++) {
+      const ex = w * (0.34 + i * 0.34) + Math.sin(time * (0.55 + i * 0.25) + i * 2) * 110;
+      const ey = waterBaseY + 125 + Math.cos(time * 0.8 + i) * 35;
+      const r = 44 + Math.sin(time * 1.4 + i) * 6;
+
+      ctx.translate(ex, ey);
+      ctx.rotate(time * (i === 0 ? 1.8 : -2.1));
+      for (let arm = 0; arm < 3; arm++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.strokeStyle = 'rgba(130, 232, 255, 0.38)';
+        ctx.lineWidth = 3;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.arc(r * 0.32, 0, r * 0.45, 0.2, Math.PI * 1.15);
+        ctx.stroke();
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+    }
+    ctx.restore();
+  }
+
   function drawArchimedesScrew(ctx, time) {
     const pumps = HA.STATE.pumps;
     if (!pumps) return;
@@ -626,6 +650,7 @@
     drawWaterParcels(ctx, HA.STATE.waterParcels);
     drawBasinReserveIndicator(ctx, HA.CONFIG.WIDTH, HA.CONFIG.HEIGHT);
     drawCisternFillIndicator(ctx, HA.CONFIG.WIDTH);
+    drawMoonTideEddies(ctx, HA.CONFIG.WIDTH, HA.CONFIG.HEIGHT, HA.WATER.baseY, time);
   }
 
   function drawObstacles(ctx, obstacles) {
