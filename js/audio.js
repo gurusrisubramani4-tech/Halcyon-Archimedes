@@ -10,6 +10,7 @@
   const AudioManager = {
     ctx: null,
     muted: false,
+    masterVolume: 0.7,
 
     unlock: function () {
       if (this.ctx) {
@@ -28,7 +29,7 @@
     },
 
     playTone: function (freq, duration, type, gainPeak) {
-      if (this.muted) return;
+      if (this.muted || this.masterVolume <= 0) return;
       this.unlock();
       if (!this.ctx) return;
 
@@ -38,7 +39,7 @@
       osc.type = type || 'sine';
       osc.frequency.setValueAtTime(freq, now);
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(gainPeak || 0.12, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime((gainPeak || 0.12) * this.masterVolume, now + 0.02);
       gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
       osc.connect(gain);
@@ -93,6 +94,17 @@
 
     playClick: function () {
       this.playTone(440, 0.08, 'sine', 0.06);
+    },
+
+    playWarning: function () {
+      this.playTone(220, 0.18, 'sawtooth', 0.07);
+    },
+
+    playDefeat: function () {
+      const notes = [392.0, 349.23, 293.66, 220.0];
+      notes.forEach((n, idx) => {
+        setTimeout(() => this.playTone(n, 0.34, 'triangle', 0.12), idx * 100);
+      });
     }
   };
 

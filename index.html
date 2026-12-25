@@ -24,18 +24,32 @@
           <span class="metric-value" id="hud-level">1 / 3</span>
         </div>
         <div class="metric">
+          <span class="metric-label">12h Cycle</span>
+          <span class="metric-value" id="hud-cycle">0.0h / 12h</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Pumps (rad/s)</span>
+          <span class="metric-value" id="hud-pumps">3.4 / 2.3</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Parcels</span>
+          <span class="metric-value" id="hud-parcels">0</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Cistern</span>
+          <span class="metric-value" id="hud-cistern">0%</span>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Tidepool</span>
+          <span class="metric-value" id="hud-tidepool">82%</span>
+        </div>
+        <div class="metric">
           <span class="metric-label">Score</span>
           <span class="metric-value" id="hud-score">0</span>
         </div>
         <div class="metric">
           <span class="metric-label">Beacons</span>
           <span class="metric-value" id="hud-targets">0 / 3</span>
-        </div>
-        <div class="metric metric-gauge">
-          <span class="metric-label">Buoyancy</span>
-          <div class="gauge-track" aria-label="Buoyancy force">
-            <div class="gauge-fill" id="hud-buoyancy-bar"></div>
-          </div>
         </div>
         <div class="metric metric-gauge">
           <span class="metric-label" id="hud-temp-label">22.0°C &bull; Expansion</span>
@@ -156,6 +170,10 @@
             <label class="setting-row" for="setting-sound">
               <span>Sound Effects</span>
               <input id="setting-sound" type="checkbox" checked>
+            </label>
+            <label class="setting-row setting-range" for="setting-volume">
+              <span>Master Volume</span>
+              <input id="setting-volume" type="range" min="0" max="1" step="0.05" value="0.7">
             </label>
             <label class="setting-row setting-range" for="setting-waves">
               <span>Ambient Wave Height</span>

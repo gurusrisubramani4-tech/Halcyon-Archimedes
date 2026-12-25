@@ -141,12 +141,15 @@
 
         if (state.basin && state.basin.volume <= 15.5) {
           c.failReason = 'Insufficient tidepool water remaining.';
+          if (HA.AUDIO) HA.AUDIO.playDefeat();
           state.setMode(state.MODES.GAME_OVER);
         } else if (c.idleTimer >= 18) {
           c.failReason = 'Inefficient pumping — both nodes stayed idle too long.';
+          if (HA.AUDIO) HA.AUDIO.playDefeat();
           state.setMode(state.MODES.GAME_OVER);
         } else if (c.hours >= c.maxHours && state.cistern && !state.cistern.filled) {
           c.failReason = 'The 12-hour tidal cycle expired before the cistern was filled.';
+          if (HA.AUDIO) HA.AUDIO.playDefeat();
           state.setMode(state.MODES.GAME_OVER);
         }
       }

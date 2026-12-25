@@ -23,9 +23,15 @@
       el.level = document.getElementById('hud-level');
       el.score = document.getElementById('hud-score');
       el.targets = document.getElementById('hud-targets');
+      el.cycle = document.getElementById('hud-cycle');
+      el.pumps = document.getElementById('hud-pumps');
+      el.parcels = document.getElementById('hud-parcels');
+      el.cistern = document.getElementById('hud-cistern');
+      el.tidepool = document.getElementById('hud-tidepool');
       el.buoyancyBar = document.getElementById('hud-buoyancy-bar');
       el.tempLabel = document.getElementById('hud-temp-label');
       el.tempBar = document.getElementById('hud-temp-bar');
+      el.settingVolume = document.getElementById('setting-volume');
       el.hint = document.getElementById('hud-hint');
       el.coords = document.getElementById('hud-coords');
       el.muteBtn = document.getElementById('btn-mute');
@@ -80,6 +86,13 @@
           if (HA.AUDIO) {
             HA.AUDIO.muted = !el.settingSound.checked;
             HA.HUD.updateMuteButton();
+          }
+        });
+      }
+      if (el.settingVolume) {
+        el.settingVolume.addEventListener('input', function () {
+          if (HA.AUDIO) {
+            HA.AUDIO.masterVolume = parseFloat(el.settingVolume.value);
           }
         });
       }
@@ -202,6 +215,17 @@
       const s = HA.STATE;
       if (el.score) el.score.textContent = String(s.score);
       if (el.targets) el.targets.textContent = s.getCollectedCount() + ' / ' + s.targets.length;
+      if (el.cycle && s.cycle) el.cycle.textContent = s.cycle.hours.toFixed(1) + 'h / 12h';
+      if (el.pumps && s.pumps) {
+        el.pumps.textContent = s.pumps.nodeA.angularVel.toFixed(1) + ' / ' + s.pumps.nodeB.angularVel.toFixed(1);
+      }
+      if (el.parcels && s.waterParcels) el.parcels.textContent = String(s.waterParcels.length);
+      if (el.cistern && s.cistern) {
+        el.cistern.textContent = Math.round((s.cistern.volume / s.cistern.target) * 100) + '%';
+      }
+      if (el.tidepool && s.basin) {
+        el.tidepool.textContent = Math.round((s.basin.volume / s.basin.capacity) * 100) + '%';
+      }
 
       if (el.buoyancyBar) {
         const pct = Math.max(0, Math.min(100, s.player.buoyancyForce * 62));
