@@ -120,6 +120,19 @@
       });
 
       state.resetPlayer(def.spawn.x, def.spawn.y);
+      if (state.basin) {
+        state.basin.volume = 82.0;
+        state.basin.currentY = def.waterLevelY;
+      }
+      if (state.cistern) {
+        state.cistern.volume = 0;
+        state.cistern.filled = false;
+      }
+      if (state.cycle) {
+        state.cycle.hours = 0;
+        state.cycle.idleTimer = 0;
+        state.cycle.failReason = '';
+      }
       if (HA.WATER) HA.WATER.init(def.waterLevelY);
       if (HA.HUD) HA.HUD.updateStatic();
     }

@@ -216,7 +216,7 @@
         </div>
       </aside>
 
-      <!-- Level Complete Overlay -->
+      <!-- Level Complete / Victory Overlay -->
       <section id="overlay-complete" class="overlay" aria-labelledby="complete-title">
         <div class="panel panel-compact">
           <h2 id="complete-title" class="panel-title">Basin Cleared</h2>
@@ -224,6 +224,18 @@
           <div class="panel-actions">
             <button id="btn-next" class="btn btn-primary" type="button">Next Basin</button>
             <button id="btn-replay-level" class="btn btn-secondary" type="button">Replay</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Failure / Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay" aria-labelledby="gameover-title">
+        <div class="panel panel-compact">
+          <h2 id="gameover-title" class="panel-title">Cycle Failed</h2>
+          <p class="panel-text" id="gameover-reason">The basin could not be filled in time.</p>
+          <div class="panel-actions">
+            <button id="btn-retry" class="btn btn-primary" type="button">Retry Basin</button>
+            <button id="btn-gameover-menu" class="btn btn-ghost" type="button">Main Menu</button>
           </div>
         </div>
       </section>

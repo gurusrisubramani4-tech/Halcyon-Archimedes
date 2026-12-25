@@ -38,6 +38,8 @@
       el.overlayCredits = document.getElementById('overlay-credits');
       el.overlayPause = document.getElementById('overlay-pause');
       el.overlayComplete = document.getElementById('overlay-complete');
+      el.overlayGameOver = document.getElementById('overlay-gameover');
+      el.gameOverReason = document.getElementById('gameover-reason');
       el.levelGrid = document.getElementById('level-grid');
       el.settingSound = document.getElementById('setting-sound');
       el.settingWaves = document.getElementById('setting-waves');
@@ -129,6 +131,15 @@
         HA.STATE.setMode(HA.STATE.MODES.PLAYING);
       });
 
+      bindClick(document.getElementById('btn-retry'), function () {
+        HA.LEVELS.load(HA.STATE.levelIndex);
+        HA.STATE.setMode(HA.STATE.MODES.PLAYING);
+      });
+
+      bindClick(document.getElementById('btn-gameover-menu'), function () {
+        HA.STATE.setMode(HA.STATE.MODES.MENU);
+      });
+
       bindClick(el.muteBtn, function () {
         if (HA.AUDIO) HA.AUDIO.toggleMute();
       });
@@ -166,7 +177,8 @@
         el.overlaySettings,
         el.overlayCredits,
         el.overlayPause,
-        el.overlayComplete
+        el.overlayComplete,
+        el.overlayGameOver
       ];
       list.forEach(function (node) {
         if (node) node.classList.toggle('is-visible', node === target);
@@ -291,6 +303,11 @@
             HA.STATE.levelName + ' cleared! Total Score: ' + HA.STATE.score;
         }
         this.showOverlay(el.overlayComplete);
+      } else if (mode === M.GAME_OVER) {
+        if (el.gameOverReason && HA.STATE.cycle) {
+          el.gameOverReason.textContent = HA.STATE.cycle.failReason || 'The basin could not be filled in time.';
+        }
+        this.showOverlay(el.overlayGameOver);
       } else {
         this.showOverlay(null);
       }

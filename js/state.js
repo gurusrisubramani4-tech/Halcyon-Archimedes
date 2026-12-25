@@ -11,7 +11,8 @@
     MENU: 'menu',
     PLAYING: 'playing',
     PAUSED: 'paused',
-    LEVEL_COMPLETE: 'level_complete'
+    LEVEL_COMPLETE: 'level_complete',
+    GAME_OVER: 'game_over'
   };
 
   function createDefaultPlayer() {
@@ -74,6 +75,15 @@
       volume: 0,           // total lifted volume entering the upper cistern
       target: 100,         // completion target capacity
       filled: false
+    },
+
+    // 12-hour cycle & failure tracking
+    cycle: {
+      hours: 0,            // 0.0 .. 12.0 in-game hours
+      maxHours: 12.0,
+      realDurationSec: 90, // 12 in-game hours = 90 real seconds
+      idleTimer: 0,        // tracks inefficient pumping (both nodes idle)
+      failReason: ''
     },
 
     // Two-node Archimedes pump system

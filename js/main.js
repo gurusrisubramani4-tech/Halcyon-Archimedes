@@ -102,6 +102,27 @@
 
       // Custom water parcel simulation
       updateWaterParcels(dt, state, a, b, flow, baseY);
+
+      // 12-hour cycle clock & failure conditions (during active gameplay)
+      if (state.mode === state.MODES.PLAYING && state.cycle) {
+        const c = state.cycle;
+        c.hours += (c.maxHours / c.realDurationSec) * dt;
+
+        const bothIdle = Math.abs(a.angularVel) < 0.2 && Math.abs(b.angularVel) < 0.2;
+        if (bothIdle) c.idleTimer += dt;
+        else c.idleTimer = Math.max(0, c.idleTimer - dt * 0.5);
+
+        if (state.basin && state.basin.volume <= 15.5) {
+          c.failReason = 'Insufficient tidepool water remaining.';
+          state.setMode(state.MODES.GAME_OVER);
+        } else if (c.idleTimer >= 18) {
+          c.failReason = 'Inefficient pumping — both nodes stayed idle too long.';
+          state.setMode(state.MODES.GAME_OVER);
+        } else if (c.hours >= c.maxHours && state.cistern && !state.cistern.filled) {
+          c.failReason = 'The 12-hour tidal cycle expired before the cistern was filled.';
+          state.setMode(state.MODES.GAME_OVER);
+        }
+      }
     }
 
     if (state.mode === state.MODES.PLAYING) {
