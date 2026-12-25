@@ -69,6 +69,13 @@
       currentY: 350        // smoothly interpolated waterline Y
     },
 
+    // Upper cistern filling system
+    cistern: {
+      volume: 0,           // total lifted volume entering the upper cistern
+      target: 100,         // completion target capacity
+      filled: false
+    },
+
     // Two-node Archimedes pump system
     pumps: {
       nodeA: {

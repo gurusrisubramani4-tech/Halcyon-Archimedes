@@ -164,6 +164,17 @@
         // Reached upper cistern outlet!
         if (p.t >= 1) {
           node.waterLevel = Math.min(node.capacity, node.waterLevel + 1.1);
+          if (state.cistern && !state.cistern.filled) {
+            state.cistern.volume = Math.min(state.cistern.target, state.cistern.volume + 4.0);
+            if (state.cistern.volume >= state.cistern.target) {
+              state.cistern.filled = true;
+              state.score += 300;
+              if (HA.AUDIO) HA.AUDIO.playLevelComplete();
+              if (state.mode === state.MODES.PLAYING) {
+                state.setMode(state.MODES.LEVEL_COMPLETE);
+              }
+            }
+          }
           const shouldTransfer =
             (p.nodeId === 'A' && transferFlow > 2.2) ||
             (p.nodeId === 'B' && transferFlow < -2.2);

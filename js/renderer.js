@@ -585,6 +585,38 @@
     ctx.restore();
   }
 
+  function drawCisternFillIndicator(ctx, w) {
+    const cistern = HA.STATE.cistern;
+    if (!cistern) return;
+    const pct = Math.max(0, Math.min(1, cistern.volume / cistern.target));
+    const bw = 210;
+    const bh = 30;
+    const bx = (w - bw) * 0.5;
+    const by = 18;
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 22, 38, 0.84)';
+    ctx.strokeStyle = cistern.filled ? 'rgba(230, 184, 92, 0.85)' : 'rgba(100, 245, 228, 0.5)';
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 8);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = cistern.filled ? '#f5ce7a' : '#edf6f9';
+    ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
+    const label = cistern.filled
+      ? 'UPPER CISTERN  FULL (100%)'
+      : 'UPPER CISTERN  ' + Math.round(pct * 100) + '%';
+    ctx.fillText(label, bx + 12, by + 13);
+
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+    ctx.fillRect(bx + 12, by + 18, bw - 24, 6);
+    ctx.fillStyle = cistern.filled ? '#e6b85c' : '#64f5e4';
+    ctx.fillRect(bx + 12, by + 18, (bw - 24) * pct, 6);
+    ctx.restore();
+  }
+
   function drawArchimedesScrew(ctx, time) {
     const pumps = HA.STATE.pumps;
     if (!pumps) return;
@@ -593,6 +625,7 @@
     drawPumpNode(ctx, pumps.nodeB, time, -1);
     drawWaterParcels(ctx, HA.STATE.waterParcels);
     drawBasinReserveIndicator(ctx, HA.CONFIG.WIDTH, HA.CONFIG.HEIGHT);
+    drawCisternFillIndicator(ctx, HA.CONFIG.WIDTH);
   }
 
   function drawObstacles(ctx, obstacles) {
