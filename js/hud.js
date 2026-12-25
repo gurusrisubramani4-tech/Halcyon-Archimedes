@@ -162,15 +162,37 @@
       this.syncOverlays(HA.STATE.mode);
     },
 
+    loadProgress: function () {
+      try {
+        const raw = window.localStorage.getItem('halcyon_archimedes_progress');
+        return raw ? JSON.parse(raw) : { completed: {}, bestScore: 0 };
+      } catch (e) {
+        return { completed: {}, bestScore: 0 };
+      }
+    },
+
+    saveProgress: function (levelIndex, score) {
+      try {
+        const prog = this.loadProgress();
+        prog.completed[String(levelIndex)] = true;
+        if (score > (prog.bestScore || 0)) prog.bestScore = score;
+        window.localStorage.setItem('halcyon_archimedes_progress', JSON.stringify(prog));
+      } catch (e) {
+        // Ignore storage errors (e.g. private browsing)
+      }
+    },
+
     buildLevelGrid: function () {
       if (!el.levelGrid || !HA.LEVELS) return;
+      const prog = this.loadProgress();
       el.levelGrid.innerHTML = '';
       HA.LEVELS.list.forEach(function (lvl, idx) {
+        const cleared = Boolean(prog.completed && prog.completed[String(idx)]);
         const card = document.createElement('button');
         card.type = 'button';
         card.className = 'level-card';
         card.innerHTML =
-          '<div class="level-card-num">Basin ' + (idx + 1) + '</div>' +
+          '<div class="level-card-num">Basin ' + (idx + 1) + (cleared ? ' • ✓ Cleared' : '') + '</div>' +
           '<div class="level-card-title">' + lvl.name + '</div>' +
           '<div class="level-card-meta">' + lvl.targets.length + ' beacons &bull; ' + lvl.buoys.length + ' buoys</div>';
         bindClick(card, function () {
@@ -322,9 +344,12 @@
       } else if (mode === M.PAUSED) {
         this.showOverlay(el.overlayPause);
       } else if (mode === M.LEVEL_COMPLETE) {
+        this.saveProgress(HA.STATE.levelIndex, HA.STATE.score);
+        this.buildLevelGrid();
         if (el.completeSummary) {
+          const prog = this.loadProgress();
           el.completeSummary.textContent =
-            HA.STATE.levelName + ' cleared! Total Score: ' + HA.STATE.score;
+            HA.STATE.levelName + ' cleared! Score: ' + HA.STATE.score + ' (Best: ' + prog.bestScore + ')';
         }
         this.showOverlay(el.overlayComplete);
       } else if (mode === M.GAME_OVER) {
