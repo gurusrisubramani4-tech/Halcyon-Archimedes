@@ -615,6 +615,31 @@
     ctx.fillStyle = cistern.filled ? '#e6b85c' : '#64f5e4';
     ctx.fillRect(bx + 12, by + 18, (bw - 24) * pct, 6);
     ctx.restore();
+
+    // Compact water-routing & sync bonus pill beneath the upper cistern bar
+    const pumps = HA.STATE.pumps;
+    if (pumps) {
+      const rw = 210;
+      const rh = 20;
+      const rx = (w - rw) * 0.5;
+      const ry = 52;
+      ctx.save();
+      ctx.fillStyle = pumps.syncBonus ? 'rgba(20, 62, 58, 0.86)' : 'rgba(7, 22, 38, 0.72)';
+      ctx.strokeStyle = pumps.syncBonus ? 'rgba(100, 245, 228, 0.75)' : 'rgba(124, 224, 239, 0.28)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(rx, ry, rw, rh, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = pumps.syncBonus ? '#64f5e4' : '#9ec0d1';
+      ctx.font = 'bold 9.5px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      const routeText = 'ROUTE [T]: ' + (pumps.routeMode || 'AUTO') + (pumps.syncBonus ? '  •  SYNC +35%' : '');
+      ctx.fillText(routeText, w * 0.5, ry + 13);
+      ctx.textAlign = 'start';
+      ctx.restore();
+    }
   }
 
   function drawMoonTideEddies(ctx, w, h, waterBaseY, time) {

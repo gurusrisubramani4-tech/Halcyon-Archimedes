@@ -77,6 +77,11 @@
         } else if ((e.code === 'Minus' || e.code === 'NumpadSubtract') && state.pumps) {
           state.pumps.nodeA.pumpSpeed = Math.max(0.5, state.pumps.nodeA.pumpSpeed - 0.6);
           state.pumps.nodeB.pumpSpeed = Math.max(0.5, state.pumps.nodeB.pumpSpeed - 0.6);
+        } else if (e.code === 'KeyT' && state.pumps) {
+          const modes = ['AUTO', 'A->B', 'B->A'];
+          const idx = modes.indexOf(state.pumps.routeMode || 'AUTO');
+          state.pumps.routeMode = modes[(idx + 1) % modes.length];
+          if (HA.AUDIO) HA.AUDIO.playClick();
         }
       });
 

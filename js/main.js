@@ -92,9 +92,19 @@
       }
       state.eddyBlocking = eddyBlockFactor < 1.0;
 
-      // Functional water-transfer route between Node A and Node B (equalizes head)
+      // Advanced two-node coordination & water-routing modes
+      const routeMode = state.pumps.routeMode || 'AUTO';
+      const bothForward = a.angularVel > 1.2 && b.angularVel > 1.2;
+      const balanced = bothForward && Math.abs(a.angularVel - b.angularVel) < 2.2;
+      state.pumps.syncBonus = balanced && !state.eddyBlocking;
+      const syncMult = state.pumps.syncBonus ? 1.35 : 1.0;
+
       const diff = a.waterLevel - b.waterLevel;
-      const flow = diff * 0.45 * tempEff * eddyBlockFactor; // positive = A -> B
+      let flow = diff * 0.45;
+      if (routeMode === 'A->B') flow = Math.max(8, diff * 0.65);
+      else if (routeMode === 'B->A') flow = Math.min(-8, diff * 0.65);
+      flow *= tempEff * eddyBlockFactor * syncMult;
+
       state.pumps.transferFlow = flow;
       a.waterLevel = Math.max(0, Math.min(a.capacity, a.waterLevel - flow * dt));
       b.waterLevel = Math.max(0, Math.min(b.capacity, b.waterLevel + flow * dt));

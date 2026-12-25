@@ -115,6 +115,8 @@
         active: true
       },
       transferFlow: 0,     // signed flow rate A -> B
+      routeMode: 'AUTO',   // 'AUTO' | 'A->B' | 'B->A'
+      syncBonus: false,    // true when both nodes coordinate cleanly
       controls: {
         aCW: false,
         aCCW: false,
