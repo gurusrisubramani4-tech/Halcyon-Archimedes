@@ -665,6 +665,98 @@ kbd {
   border-color: rgba(230, 184, 92, 0.45);
 }
 
+/* Level 1 Interactive Tutorial Card */
+.tutorial-card {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-10px);
+  width: min(92vw, 430px);
+  padding: 12px 16px 14px;
+  border-radius: 14px;
+  background: rgba(8, 28, 46, 0.9);
+  border: 1px solid rgba(100, 245, 228, 0.45);
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42);
+  backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, transform 240ms ease;
+  z-index: 15;
+}
+
+.tutorial-card.is-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0);
+}
+
+.tutorial-card.is-complete {
+  border-color: rgba(230, 184, 92, 0.72);
+  box-shadow: 0 14px 36px rgba(230, 184, 92, 0.22);
+}
+
+.tutorial-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 4px;
+}
+
+.tutorial-badge {
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-teal);
+}
+
+.tutorial-card.is-complete .tutorial-badge {
+  color: var(--accent-gold-strong);
+}
+
+.tutorial-skip {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 1.15rem;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 4px;
+}
+
+.tutorial-skip:hover {
+  color: var(--text-main);
+}
+
+.tutorial-title {
+  margin: 0 0 4px;
+  font-size: 0.95rem;
+  color: var(--accent-gold-strong);
+}
+
+.tutorial-text {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: #d6eaf3;
+}
+
+.tutorial-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  overflow: hidden;
+}
+
+.tutorial-progress-bar {
+  height: 100%;
+  width: 25%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--accent-teal), var(--accent-gold));
+  transition: width 320ms ease;
+}
+
 /* Bottom Status Bar */
 .statusbar {
   display: flex;

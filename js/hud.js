@@ -42,6 +42,18 @@
       el.settingSound = document.getElementById('setting-sound');
       el.settingWaves = document.getElementById('setting-waves');
       el.settingDebug = document.getElementById('setting-debug');
+      el.tutorialCard = document.getElementById('tutorial-card');
+      el.tutorialBadge = document.getElementById('tutorial-step-badge');
+      el.tutorialTitle = document.getElementById('tutorial-title');
+      el.tutorialText = document.getElementById('tutorial-text');
+      el.tutorialBar = document.getElementById('tutorial-progress-bar');
+
+      this.tutorial = { step: 0, dismissed: false, timer: 0 };
+
+      bindClick(document.getElementById('btn-tutorial-skip'), () => {
+        this.tutorial.dismissed = true;
+        if (el.tutorialCard) el.tutorialCard.classList.remove('is-visible');
+      });
 
       this.buildLevelGrid();
 
@@ -195,6 +207,76 @@
         const depthPx = Math.max(0, s.player.y - HA.WATER.getSurfaceY(s.player.x));
         el.coords.textContent = 'Depth: ' + (depthPx / 25).toFixed(1) + 'm';
       }
+
+      this.updateTutorial();
+    },
+
+    updateTutorial: function () {
+      if (!el.tutorialCard || !this.tutorial) return;
+      const s = HA.STATE;
+      const show = s.mode === s.MODES.PLAYING && s.levelIndex === 0 && !this.tutorial.dismissed;
+      if (!show) {
+        el.tutorialCard.classList.remove('is-visible');
+        return;
+      }
+
+      el.tutorialCard.classList.add('is-visible');
+      const pumps = s.pumps;
+      if (!pumps) return;
+
+      const t = this.tutorial;
+      const a = pumps.nodeA;
+      const b = pumps.nodeB;
+      const bothActive = a.active && b.active;
+      const rotating = Math.abs(a.angularVel) > 2.8 || Math.abs(b.angularVel) > 2.8;
+      const parcelsMoving = s.waterParcels && s.waterParcels.length >= 4;
+      const cisternHigh = a.waterLevel >= 75 || b.waterLevel >= 75;
+
+      // Auto-advance interactive steps as the player performs actions
+      if (t.step === 0 && rotating) t.step = 1;
+      else if (t.step === 1 && parcelsMoving) t.step = 2;
+      else if (t.step === 2 && bothActive) t.step = 3;
+      else if (t.step === 3 && cisternHigh) t.step = 4;
+
+      const steps = [
+        {
+          badge: 'Step 1 / 4',
+          title: 'Rotate the Screw-Pumps',
+          text: 'Hold <kbd>E</kbd> (Node A) or <kbd>L</kbd> (Node B) — or scroll the mouse wheel over a pump — to spin it clockwise.',
+          pct: 25
+        },
+        {
+          badge: 'Step 2 / 4',
+          title: 'Move Water Parcels',
+          text: 'Watch liquid parcels ascend the spiral chambers from the tidepool toward the upper cisterns.',
+          pct: 50
+        },
+        {
+          badge: 'Step 3 / 4',
+          title: 'Activate Both Nodes',
+          text: 'Press <kbd>1</kbd> and <kbd>2</kbd> (or click each pump) so both Node A and Node B stay active together.',
+          pct: 75
+        },
+        {
+          badge: 'Step 4 / 4',
+          title: 'Fill the Upper Cistern',
+          text: 'Keep lifting water until a cistern reaches <strong>75%</strong> to trigger overhead transfer flow.',
+          pct: 90
+        },
+        {
+          badge: 'Tutorial Complete',
+          title: 'Sheltered Cove Mastered!',
+          text: 'Great work! Now dive with <kbd>S</kbd>/<kbd>&darr;</kbd> and collect all 3 beacons to clear the basin.',
+          pct: 100
+        }
+      ];
+
+      const current = steps[Math.min(t.step, steps.length - 1)];
+      if (el.tutorialBadge) el.tutorialBadge.textContent = current.badge;
+      if (el.tutorialTitle) el.tutorialTitle.textContent = current.title;
+      if (el.tutorialText) el.tutorialText.innerHTML = current.text;
+      if (el.tutorialBar) el.tutorialBar.style.width = current.pct + '%';
+      el.tutorialCard.classList.toggle('is-complete', t.step >= 4);
     },
 
     syncOverlays: function (mode) {
